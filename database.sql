@@ -1,7 +1,7 @@
-
 CREATE DATABASE delivery_services;
 
 USE delivery_services;
+
 
 CREATE TABLE couriers (
     id INT AUTO_INCREMENT PRIMARY KEY,
