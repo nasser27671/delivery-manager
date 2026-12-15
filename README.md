@@ -33,7 +33,7 @@ delivery_manager/
 | `compose.yaml` | Configuration Docker Compose |
 | `database.sql` | Création de la base et des tables |
 | `data.sql` | Insertion, modification et suppression des données |
-| `queries.sql` | Fichier présent, non traité dans cette documentation |
+| `queries.sql` | Recherche, filtrage et statistiques (jours suivants) |
 | `ERD.png` | Diagramme entité-relation |
 | `README.md` | Documentation du projet |
 
@@ -272,6 +272,8 @@ Pour exécuter les fichiers depuis la machine hôte, les commandes suivantes son
 ```bash
 mysql -h 127.0.0.1 -P 3306 -u dev -p < database.sql
 mysql -h 127.0.0.1 -P 3306 -u dev -p < data.sql
+# A partir du jour 3, lorsque queries.sql sera prêt :
+mysql -h 127.0.0.1 -P 3306 -u dev -p delivery_services < queries.sql
 ```
 
 Ces commandes nécessitent un client MySQL installé sur la machine hôte. Les scripts de création et de données doivent sélectionner la bonne base. Attention : si `database.sql` contient `DROP DATABASE`, sa réexécution effacera les données existantes.
@@ -297,7 +299,10 @@ Ces commandes nécessitent un client MySQL installé sur la machine hôte. Les s
 |---|---|---|
 | 1 — 14/12 | ERD et création de la base | Structure créée ; tests de contraintes à confirmer |
 | 2 — 15/12 | Insertion, modification et suppression | En cours |
+| 3 — 16/12 | 10 requêtes de recherche et filtrage | À faire |
+| 4 — 17/12 | 9 requêtes statistiques et finalisation | À faire |
+| 5 — 18/12 | Bonus et soumission | À faire |
 
 ## Conclusion
 
-La base de données est créée et fonctionnelle dans MySQL. Les opérations d'insertion, de consultation, de modification et de suppression ont été pratiquées. La prochaine étape consiste à compléter le jeu de données et à vérifier les scripts.
+La base de données est créée et fonctionnelle dans MySQL. Les opérations d'insertion, de consultation, de modification et de suppression ont été pratiquées. La prochaine étape consiste à compléter le jeu de données et à vérifier les scripts avant de passer aux requêtes de recherche et de filtrage.
