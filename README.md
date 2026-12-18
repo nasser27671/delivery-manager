@@ -1,167 +1,130 @@
-# Delivery Manager
+# Gestion des livraisons
 
 ## Présentation du projet
 
-Delivery Manager est un projet de gestion des services de livraison
-utilisant une base de données relationnelle MySQL.
-
-L'objectif est de centraliser la gestion des livreurs et des livraisons,
-tout en garantissant l'intégrité et la cohérence des données.
+Application web de gestion des livraisons permettant de gérer les livreurs et les livraisons à l'aide d'une base de données MySQL et d'une interface web développée en PHP, HTML et CSS.
 
 ## Objectifs
 
-- Gérer les informations des livreurs.
-- Enregistrer et gérer les livraisons.
-- Suivre le statut des livraisons.
-- Associer chaque livraison à un livreur.
-- Garantir l'intégrité des données.
-- Exploiter les données à l'aide de requêtes SQL.
+- Concevoir une base de données relationnelle.
+- Gérer les livreurs et les livraisons.
+- Manipuler les données avec des requêtes SQL.
+- Connecter PHP à MySQL avec PDO.
+- Créer une interface de saisie des livraisons.
+- Enregistrer les livraisons depuis un formulaire web.
 
 ## Technologies utilisées
 
 - MySQL 8.4
-- SQL
+- PHP 8.5
+- HTML5
+- CSS3
+- PDO
+- Apache
 - Docker
 - Docker Compose
-- Git
-- GitHub
+
+## Base de données
+
+La base de données `delivery_services` contient deux tables.
+
+### Table `couriers`
+
+| Colonne | Description |
+|---|---|
+| id | Identifiant du livreur |
+| name | Nom du livreur |
+| phone | Numéro de téléphone |
+| vehicle_type | Type de véhicule |
+| description | Description du livreur |
+
+### Table `deliveries`
+
+| Colonne | Description |
+|---|---|
+| id | Identifiant de la livraison |
+| order_reference | Référence de la commande |
+| description | Description de la livraison |
+| amount | Montant de la livraison |
+| status | Statut de la livraison |
+| delivery_date | Date de livraison |
+| courier_id | Identifiant du livreur associé |
+
+La colonne `courier_id` est une clé étrangère qui référence la colonne `id` de la table `couriers`.
+
+Un livreur peut être associé à plusieurs livraisons.
+
+## Fonctionnalités
+
+- Affichage des livraisons.
+- Filtrage par statut, montant, date et livreur.
+- Tri des livraisons.
+- Calcul des montants avec les fonctions d'agrégation SQL.
+- Connexion à la base de données avec PDO.
+- Formulaire d'ajout de livraison.
+- Sélection du statut et du livreur.
+- Insertion des données avec des requêtes préparées.
 
 ## Structure du projet
 
 ```text
-delivery_manager/
+mysql-docker/
+├── init/
+├── src/
+│   ├── db.php
+│   └── index.php
+├── .env
 ├── compose.yaml
-├── database.sql
-├── data.sql
-├── queries.sql
-├── ERD.png
+├── Dockerfile
 └── README.md
 ```
 
-| Fichier | Description |
-|---|---|
-| compose.yaml | Configuration de l'environnement Docker |
-| database.sql | Création de la base de données et des tables |
-| data.sql | Insertion des données de test |
-| queries.sql | Requêtes SQL d'exploitation des données |
-| ERD.png | Diagramme entité-relation |
-| README.md | Documentation du projet |
+- `init/` : scripts d'initialisation SQL.
+- `db.php` : connexion à la base de données.
+- `index.php` : interface web et traitement du formulaire.
+- `.env` : variables d'environnement.
+- `compose.yaml` : configuration des services Docker.
+- `Dockerfile` : configuration de l'environnement PHP.
 
-## Modélisation de la base de données
-
-La base de données `delivery_services` contient deux tables :
-`couriers` et `deliveries`.
-
-![Diagramme entité-relation](ERD.png)
-
-### Table couriers
-
-| Champ | Type | Contraintes |
-|---|---|---|
-| id | INT | PRIMARY KEY, AUTO_INCREMENT |
-| name | VARCHAR(100) | NOT NULL, UNIQUE |
-| phone | VARCHAR(20) | NOT NULL |
-| vehicle_type | ENUM | motorcycle, car, NOT NULL |
-| description | TEXT | NULL autorisé |
-
-### Table deliveries
-
-| Champ | Type | Contraintes |
-|---|---|---|
-| id | INT | PRIMARY KEY, AUTO_INCREMENT |
-| order_reference | VARCHAR(50) | NOT NULL |
-| description | TEXT | NOT NULL |
-| amount | DECIMAL(10,2) | NOT NULL, CHECK (amount > 0) |
-| status | ENUM | pending, delivered, NOT NULL |
-| delivery_date | DATE | NOT NULL |
-| courier_id | INT | FOREIGN KEY, NOT NULL |
-
-### Relation entre les tables
-
-La relation entre les tables est de type One-to-Many (1:N).
-
-- Un livreur peut effectuer plusieurs livraisons.
-- Une livraison appartient à un seul livreur.
-- La clé étrangère `courier_id` référence `couriers(id)`.
-
-## Installation et utilisation
+## Installation et démarrage
 
 ### Prérequis
 
 - Docker
 - Docker Compose
-- Git
 
-### Démarrage de l'environnement
-
-```bash
-docker compose up -d
-```
-
-### Vérification du conteneur
+### Démarrer les conteneurs
 
 ```bash
-docker ps
+docker compose up -d --build
 ```
 
-### Connexion à MySQL
+### Vérifier les conteneurs
+
+```bash
+docker compose ps
+```
+
+### Accéder à l'application
+
+Ouvrir dans le navigateur :
+
+http://localhost:8080/index.php
+
+### Accéder à MySQL
 
 ```bash
 docker exec -it mysql-dev mysql -u dev -p
 ```
 
-### Sélection de la base de données
+Sélectionner la base de données :
 
 ```sql
 USE delivery_services;
 ```
 
-### Vérification des tables
+Afficher les livraisons :
 
 ```sql
-SHOW TABLES;
-```
-
-### Consultation des données
-
-```sql
-SELECT * FROM couriers;
 SELECT * FROM deliveries;
 ```
-
-## Jeu de données
-
-La base de données contient actuellement :
-
-- 6 livreurs.
-- 30 livraisons.
-- Des livraisons avec différents montants.
-- Des livraisons réparties sur plusieurs années.
-- Des livraisons en attente et livrées.
-- Des livreurs avec et sans description.
-- Un livreur sans livraison.
-
-## Opérations CRUD
-
-Les opérations suivantes ont été réalisées et testées :
-
-- CREATE : insertion de nouvelles données avec INSERT.
-- READ : consultation des données avec SELECT.
-- UPDATE : modification des données existantes.
-- DELETE : suppression de données.
-
-## Validation des contraintes
-
-| Test | Résultat |
-|---|---|
-| Insertion sans nom de livreur | Refusée |
-| Insertion d'un nom déjà existant | Refusée |
-| Type de véhicule invalide | Refusé |
-| Montant égal à zéro | Refusé |
-| Statut de livraison invalide | Refusé |
-| Identifiant de livreur inexistant | Refusé |
-| Description de livreur NULL | Acceptée |
-| Insertion de données valides | Acceptée |
-
-Ces tests permettent de vérifier le bon fonctionnement
-des contraintes et l'intégrité référentielle.
